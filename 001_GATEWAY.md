@@ -50,19 +50,20 @@ Ser el punto de entrada único (Single Entry Point) para todos los clientes exte
 ## 📨 Puntos de Entrada HTTP
 
 ### 1. POST /api/inbound/messages
-**Descripción**: Recibe mensajes de ciudadanos (WhatsApp, web, email)  
+**Descripción**: Recibe mensajes de ciudadanos de canales como web o email. WhatsApp ingresa por `POST /api/webhooks/meta/whatsapp`, que exige la firma de Meta.
+
 **Autenticación**: No requerida (webhooks externos)  
 **Rate Limit**: Configurado globalmente  
 
 **Request Body**:
 ```json
 {
-  "channel": "whatsapp",
+  "channel": "web",
   "channelIdentity": {
     "type": "phone",
     "value": "+5493415551234"
   },
-  "externalMessageId": "wamid-unique-id-001",
+  "externalMessageId": "web-message-001",
   "messageText": "Hola quiero hacer un reclamo",
   "responseWindow": {
     "debounceMs": 2000,
@@ -85,6 +86,7 @@ Ser el punto de entrada único (Single Entry Point) para todos los clientes exte
 **Status Codes**:
 - `202 Accepted`: Mensaje aceptado para procesamiento
 - `400 Bad Request`: Entrada inválida
+- `403 Forbidden`: Se intentó enviar un mensaje de WhatsApp por este endpoint
 - `429 Too Many Requests`: Rate limit excedido
 - `500 Internal Server Error`: Error de servidor
 
@@ -672,11 +674,9 @@ Gateway returns: { accessToken, refreshToken, user }
 
 ### 2. Inbound Message → Reclamo Creation
 ```
-POST /api/inbound/messages (webhook)
+POST /api/webhooks/meta/whatsapp (webhook firmado)
   ↓
-InboundController.handleMessage()
-  ↓
-InboundService.processInboundMessage()
+InboundService.receiveMessage()
   │
   ├─ Validate DTO
   ├─ Check Redis idempotency
@@ -695,7 +695,7 @@ InboundService.processInboundMessage()
      ↓
      ✅ Reclamo created
 
-Return: 202 Accepted
+Webhook return: 200 OK
 ```
 
 ---

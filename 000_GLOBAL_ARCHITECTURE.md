@@ -99,7 +99,7 @@ SmartService es una **plataforma de gestión inteligente de reclamos ciudadanos*
 1. ENTRADA DEL MENSAJE
    ┌─────────────────────────────────────────────────────────┐
    │ Ciudadano envía WhatsApp a número Business              │
-   │ → Webhook Meta → Gateway (/api/inbound/messages)        │
+   │ → Webhook firmado de Meta (/api/webhooks/meta/whatsapp) │
    └──────────────────────┬──────────────────────────────────┘
 
 2. PROCESAMIENTO EN GATEWAY
